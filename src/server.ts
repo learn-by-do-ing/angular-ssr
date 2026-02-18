@@ -24,6 +24,17 @@ const angularApp = new AngularNodeAppEngine();
  * ```
  */
 
+app.get('/api/hello', (req, res) => {
+  const text = req.query['text'] as string;
+  res.json({ message: `Hello ${text.toUpperCase()}` });
+});
+
+app.get('/api/users', async (req, res) => {
+  const response = await fetch('https://jsonplaceholder.typicode.com/users');
+  const users = await response.json();
+  res.json(users);
+});
+
 /**
  * Serve static files from /browser
  */
@@ -41,9 +52,7 @@ app.use(
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
+    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
     .catch(next);
 });
 
